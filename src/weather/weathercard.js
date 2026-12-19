@@ -1,49 +1,74 @@
-import React, { useEffect } from "react";
+import React from "react";
+
+// weather-icons class for each OpenWeatherMap "main" condition, day and night
+const ICONS = {
+  Clear: ["wi-day-sunny", "wi-night-clear"],
+  Clouds: ["wi-day-cloudy", "wi-night-alt-cloudy"],
+  Rain: ["wi-day-rain", "wi-night-alt-rain"],
+  Drizzle: ["wi-day-sprinkle", "wi-night-alt-sprinkle"],
+  Thunderstorm: ["wi-day-thunderstorm", "wi-night-alt-thunderstorm"],
+  Snow: ["wi-day-snow", "wi-night-alt-snow"],
+  Haze: ["wi-day-haze", "wi-night-fog"],
+  Fog: ["wi-day-fog", "wi-night-fog"],
+  Mist: ["wi-dust", "wi-dust"],
+  Smoke: ["wi-smoke", "wi-smoke"],
+  Dust: ["wi-dust", "wi-dust"],
+  Sand: ["wi-sandstorm", "wi-sandstorm"],
+  Ash: ["wi-volcano", "wi-volcano"],
+  Squall: ["wi-strong-wind", "wi-strong-wind"],
+  Tornado: ["wi-tornado", "wi-tornado"],
+};
+
+// Shift a UTC unix time (seconds) into the city's local time
+const toCityTime = (sec, timezone) => new Date((sec + timezone) * 1000);
+
+const formatTime = (sec, timezone) => {
+  const d = toCityTime(sec, timezone);
+  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(
+    d.getUTCMinutes()
+  ).padStart(2, "0")}`;
+};
 
 const Weathercard = ({
   temp,
   humidity,
   pressure,
   weathermood,
+  description,
   name,
   speed,
   country,
+  sunrise,
   sunset,
+  dt,
+  timezone,
 }) => {
-  const [weatherState, setWeatheState] = React.useState("");
+  // Without data yet, the card renders empty
+  if (weathermood === undefined) {
+    return null;
+  }
 
-  useEffect(() => {
-    if (weathermood) {
-      switch (weathermood) {
-        case "Clouds":
-          setWeatheState("wi-day-cloudy");
-          break;
-        case "Haze":
-          setWeatheState("wi-fog");
-          break;
-        case "Clear":
-          setWeatheState("wi-day-sunny");
-          break;
-        case "Mist":
-          setWeatheState("wi-dust");
-          break;
+  const hasTimes = dt !== undefined && sunrise !== undefined && sunset !== undefined;
+  const isNight = hasTimes && (dt < sunrise || dt > sunset);
 
-        default:
-          setWeatheState("wi-day-sunny");
-          break;
-      }
-    }
-  }, [weathermood]);
+  const [dayIcon, nightIcon] = ICONS[weathermood] || ["wi-day-sunny", "wi-night-clear"];
+  const weatherIcon = isNight ? nightIcon : dayIcon;
 
-  // converting the seconds into time
-  let sec = sunset;
-  let date = new Date(sec * 1000);
-  let timeStr = `${date.getHours()}:${date.getMinutes()}`;
+  // Next sun event: sunrise at night, sunset during the day
+  const nextEvent = isNight ? "Sunrise" : "Sunset";
+  const nextEventTime = hasTimes
+    ? formatTime(isNight ? sunrise : sunset, timezone)
+    : "--:--";
+
+  const localDate = hasTimes
+    ? toCityTime(dt, timezone).toLocaleString("en-GB", { timeZone: "UTC" })
+    : "";
+
   return (
     <>
       <article className="widget">
         <div className="weatherIcon">
-          <i className={`wi ${weatherState}`}></i>
+          <i className={`wi ${weatherIcon}`}></i>
         </div>
 
         <div className="weatherInfo">
@@ -52,25 +77,25 @@ const Weathercard = ({
           </div>
 
           <div className="description">
-            <div className="weatherCondition">{weathermood}</div>
+            <div className="weatherCondition">{description || weathermood}</div>
             <div className="place">
               {name}, {country}
             </div>
           </div>
         </div>
 
-        <div className="date"> {new Date().toLocaleString()} </div>
+        <div className="date"> {localDate} </div>
 
         {/* our 4column section  */}
         <div className="extra-temp">
           <div className="temp-info-minmax">
             <div className="two-sided-section">
               <p>
-                <i className={"wi wi-sunset"}></i>
+                <i className={`wi ${isNight ? "wi-sunrise" : "wi-sunset"}`}></i>
               </p>
               <p className="extra-info-leftside">
-                {timeStr} PM <br />
-                Sunset
+                {nextEventTime} <br />
+                {nextEvent}
               </p>
             </div>
 

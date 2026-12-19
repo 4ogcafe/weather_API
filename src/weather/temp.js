@@ -14,20 +14,24 @@ const Temp = () => {
       let data = await res.json();
 
       const { temp, humidity, pressure } = data.main;
-      const { main: weathermood } = data.weather[0];
-      const { name } = data;
+      const { main: weathermood, description } = data.weather[0];
+      const { name, dt, timezone } = data;
       const { speed } = data.wind;
-      const { country, sunset } = data.sys;
+      const { country, sunrise, sunset } = data.sys;
 
       const myNewWeatherInfo = {
         temp,
         humidity,
         pressure,
         weathermood,
+        description,
         name,
         speed,
         country,
+        sunrise,
         sunset,
+        dt,
+        timezone,
       };
 
       setTempInfo(myNewWeatherInfo);

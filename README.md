@@ -11,6 +11,10 @@ npm start
 
 Then open http://localhost:3000. Type a city name in the search box and press **Search**.
 
+![Weather-API overview](docs/demo/app-overview.png)
+
+See the [demo guide](docs/DEMO.md) for a step-by-step walkthrough.
+
 ## Scripts
 
 - `npm start` – run the dev server
